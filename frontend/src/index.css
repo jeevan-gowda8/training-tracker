@@ -1033,7 +1033,8 @@ select option {
 @media print {
   @page {
     size: auto;
-    margin: 15mm;
+    /* Zero margin removes the browser's header/footer (date, title, URL, page no.) */
+    margin: 0;
   }
 
   #root, .canvas-background {
@@ -1051,7 +1052,10 @@ select option {
     color: #000000 !important;
     background: #ffffff !important;
     font-family: 'Cambria', 'Georgia', 'Times New Roman', serif;
-    padding: 10px;
+    /* Page margins live here instead of @page; clone repeats them on every printed page */
+    padding: 15mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
     box-sizing: border-box;
   }
   
