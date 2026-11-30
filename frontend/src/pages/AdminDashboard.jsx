@@ -79,6 +79,7 @@ export default function AdminDashboard({ username, onLogout }) {
   // Create Domain Form State
   const [newDomainName, setNewDomainName] = useState("");
   const [newDomainDesc, setNewDomainDesc] = useState("");
+  const [editingDomainId, setEditingDomainId] = useState(null);
 
 
 
@@ -196,16 +197,51 @@ export default function AdminDashboard({ username, onLogout }) {
     if (!newDomainName) return;
 
     try {
-      await api.createDomain(newDomainName, newDomainDesc);
-      setSuccess(`Training domain "${newDomainName}" added successfully!`);
+      if (editingDomainId) {
+        await api.updateDomain(editingDomainId, newDomainName, newDomainDesc);
+        setSuccess(`Training domain "${newDomainName}" updated successfully!`);
+        setEditingDomainId(null);
+      } else {
+        await api.createDomain(newDomainName, newDomainDesc);
+        setSuccess(`Training domain "${newDomainName}" added successfully!`);
+      }
       setNewDomainName("");
       setNewDomainDesc("");
-      
+
       // Reload domains
       const doms = await api.getDomains();
       setDomains(doms);
     } catch (err) {
-      setError(err.message || "Failed to create domain");
+      setError(err.message || "Failed to save domain");
+    }
+  };
+
+  const handleEditDomain = (dom) => {
+    setEditingDomainId(dom.id);
+    setNewDomainName(dom.name);
+    setNewDomainDesc(dom.description || "");
+    setError("");
+    setSuccess("");
+  };
+
+  const handleCancelDomainEdit = () => {
+    setEditingDomainId(null);
+    setNewDomainName("");
+    setNewDomainDesc("");
+  };
+
+  const handleDeleteDomain = async (dom) => {
+    if (!window.confirm(`Delete the training domain "${dom.name}"?`)) return;
+    setError("");
+    setSuccess("");
+    try {
+      await api.deleteDomain(dom.id);
+      setSuccess(`Training domain "${dom.name}" deleted.`);
+      if (editingDomainId === dom.id) handleCancelDomainEdit();
+      const doms = await api.getDomains();
+      setDomains(doms);
+    } catch (err) {
+      setError(err.message || "Failed to delete domain");
     }
   };
 
@@ -727,6 +763,24 @@ export default function AdminDashboard({ username, onLogout }) {
                           <span className="domain-name-tag">{dom.name}</span>
                         </div>
                         <p className="domain-description-tag">{dom.description || "No description provided."}</p>
+                        <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+                          <button
+                            type="button"
+                            className="glass-button secondary"
+                            style={{ padding: "4px 12px", fontSize: "0.8rem", height: "30px" }}
+                            onClick={() => handleEditDomain(dom)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="glass-button secondary"
+                            style={{ padding: "4px 12px", fontSize: "0.8rem", height: "30px", color: "var(--color-error)" }}
+                            onClick={() => handleDeleteDomain(dom)}
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -735,7 +789,7 @@ export default function AdminDashboard({ username, onLogout }) {
 
               {/* Create new domain form */}
               <div className="glass-panel dashboard-section card-form">
-                <h3>Add New Training Domain</h3>
+                <h3>{editingDomainId ? "Edit Training Domain" : "Add New Training Domain"}</h3>
                 
                 <form onSubmit={handleCreateDomain} className="modern-form" style={{ marginTop: "15px" }}>
                   <div className="form-group">
@@ -762,8 +816,18 @@ export default function AdminDashboard({ username, onLogout }) {
                   </div>
 
                   <button type="submit" className="glass-button" style={{ width: "100%" }}>
-                    <Plus size={18} /> Add Training Domain
+                    {editingDomainId ? "Save Changes" : <><Plus size={18} /> Add Training Domain</>}
                   </button>
+                  {editingDomainId && (
+                    <button
+                      type="button"
+                      className="glass-button secondary"
+                      style={{ width: "100%", marginTop: "10px" }}
+                      onClick={handleCancelDomainEdit}
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
                 </form>
               </div>
             </div>

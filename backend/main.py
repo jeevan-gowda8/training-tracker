@@ -213,6 +213,47 @@ def create_domain(
     db.refresh(new_domain)
     return new_domain
 
+@app.put("/domains/{domain_id}", response_model=schemas.DomainResponse)
+def update_domain(
+    domain_id: int,
+    domain_in: schemas.DomainCreate,
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(get_current_admin)
+):
+    domain = db.query(models.TrainingDomain).filter(models.TrainingDomain.id == domain_id).first()
+    if not domain:
+        raise HTTPException(status_code=404, detail="Training domain not found")
+    duplicate = db.query(models.TrainingDomain).filter(
+        models.TrainingDomain.name == domain_in.name,
+        models.TrainingDomain.id != domain_id
+    ).first()
+    if duplicate:
+        raise HTTPException(status_code=400, detail="Domain with this name already exists")
+    domain.name = domain_in.name
+    domain.description = domain_in.description
+    db.commit()
+    db.refresh(domain)
+    return domain
+
+@app.delete("/domains/{domain_id}")
+def delete_domain(
+    domain_id: int,
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(get_current_admin)
+):
+    domain = db.query(models.TrainingDomain).filter(models.TrainingDomain.id == domain_id).first()
+    if not domain:
+        raise HTTPException(status_code=404, detail="Training domain not found")
+    log_count = db.query(models.DailyUpdate).filter(models.DailyUpdate.domain_id == domain_id).count()
+    if log_count > 0:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot delete \"{domain.name}\": {log_count} training log(s) use this domain. Edit or move those logs first, or rename the domain instead."
+        )
+    db.delete(domain)
+    db.commit()
+    return {"message": "Domain deleted successfully"}
+
 # --- DAILY UPDATE ROUTES ---
 
 @app.post("/updates/daily", response_model=schemas.DailyUpdateResponse)

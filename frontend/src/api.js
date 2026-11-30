@@ -88,6 +88,31 @@ export const api = {
     return await res.json();
   },
 
+  async updateDomain(id, name, description) {
+    const res = await fetch(`${API_BASE}/domains/${id}`, {
+      method: "PUT",
+      headers: getHeaders(),
+      body: JSON.stringify({ name, description }),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || "Failed to update domain");
+    }
+    return await res.json();
+  },
+
+  async deleteDomain(id) {
+    const res = await fetch(`${API_BASE}/domains/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || "Failed to delete domain");
+    }
+    return await res.json();
+  },
+
   // Daily Updates API
   async createDailyUpdate(formData) {
     const res = await fetch(`${API_BASE}/updates/daily`, {
