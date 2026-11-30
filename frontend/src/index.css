@@ -1568,3 +1568,185 @@ select option {
     background: rgba(8, 145, 178, 0.15) !important;
   }
 }
+
+/* =====================================================================
+   SOLID UI THEME — matches the landing page (no gradients, no glass).
+   Navy ink, teal accent, yellow highlight, bold outlines, offset shadows.
+   Kept at the end of the file so it overrides the earlier glass styles.
+   ===================================================================== */
+:root {
+  --bg-primary: #f8f7f3;
+  --bg-card: #ffffff;
+  --border-glass: #e4e2da;
+  --border-glass-hover: #0f172a;
+  --border-focus: #0e7490;
+
+  --text-primary: #0f172a;
+  --text-secondary: #3b4660;
+  --text-muted: #6b7489;
+
+  --color-accent: #0e7490;
+  --color-accent-hover: #155e75;
+  --color-accent-glow: #e0f2f5;
+  --color-mark: #fde68a;
+
+  --sidebar-bg: #ffffff;
+  --input-bg: #ffffff;
+  --input-bg-focus: #ffffff;
+  --input-border: #d9d6cc;
+
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-border: #0f172a;
+  --btn-secondary-hover-bg: #ffffff;
+
+  --nav-hover-bg: #f1efe8;
+  --nav-hover-color: #0f172a;
+  --nav-active-bg: #fde68a;
+  --nav-active-border: #0f172a;
+
+  --table-row-bg: #f8f7f3;
+  --shadow-main: none;
+  --shadow-hover: 5px 5px 0 #0f172a;
+  --login-title-gradient: none;
+  --option-bg: #ffffff;
+  --option-color: #0f172a;
+  --border-radius-lg: 18px;
+  --border-radius-md: 12px;
+}
+
+body { background: var(--bg-primary); background-image: none; }
+
+/* Panels */
+.glass-panel {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-glass);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Inputs */
+.glass-input {
+  background: var(--input-bg);
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--border-radius-md);
+  color: var(--text-primary);
+}
+.glass-input:hover { border-color: #b9b5a8; }
+.glass-input:focus {
+  border-color: var(--text-primary);
+  box-shadow: 3px 3px 0 var(--color-accent);
+  outline: none;
+}
+
+/* Buttons */
+.glass-button {
+  background: var(--text-primary);
+  color: #fff;
+  border: 1.5px solid var(--text-primary);
+  border-radius: var(--border-radius-md);
+  box-shadow: 3px 3px 0 var(--color-accent);
+}
+.glass-button:hover:not(:disabled) {
+  background: var(--text-primary);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--color-accent);
+}
+.glass-button:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--color-accent); }
+.glass-button:disabled { opacity: 0.5; box-shadow: none; }
+.glass-button.secondary {
+  background: #fff;
+  color: var(--text-primary);
+  border: 1.5px solid var(--text-primary);
+  box-shadow: none;
+}
+.glass-button.secondary:hover:not(:disabled) {
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--text-primary);
+}
+
+/* Login */
+.login-card {
+  background: #fff;
+  border: 1.5px solid var(--text-primary);
+  box-shadow: 8px 8px 0 var(--color-accent);
+}
+.login-card h2 {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: var(--text-primary);
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+}
+
+/* Sidebar */
+.sidebar {
+  background: #fff;
+  border-right: 1.5px solid var(--border-glass);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.avatar { background: var(--color-accent); color: #fff; border: 1.5px solid var(--text-primary); }
+.avatar.admin-avatar { background: var(--color-mark); color: var(--text-primary); }
+.nav-item { border: 1.5px solid transparent; border-radius: var(--border-radius-md); font-weight: 600; }
+.nav-item:hover { background: var(--nav-hover-bg); color: var(--text-primary); }
+.nav-item.active {
+  background: var(--nav-active-bg);
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+  box-shadow: 3px 3px 0 var(--text-primary);
+}
+.mobile-header { background: #fff; border-bottom: 1.5px solid var(--border-glass); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.sidebar-overlay { background: rgba(15, 23, 42, 0.35); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Header */
+.welcome-title { letter-spacing: -0.03em; font-weight: 800; }
+.header-date { background: #fff; border: 1.5px solid var(--border-glass); }
+
+/* Cards & lists */
+.update-card-new,
+.domain-item-new,
+.stat-card-new {
+  background: #fff;
+  border: 1.5px solid var(--border-glass);
+  box-shadow: none;
+}
+.update-card-new:hover,
+.domain-item-new:hover,
+.stat-card-new:hover {
+  transform: translate(-3px, -3px);
+  border-color: var(--text-primary);
+  box-shadow: 5px 5px 0 var(--text-primary);
+}
+.card-domain-badge { background: var(--color-accent-glow); color: var(--color-accent); border: 1px solid #b6e0e8; }
+.card-student-badge { background: var(--color-mark); color: var(--text-primary); border: 1px solid #e8c94a; }
+.stat-card-value { color: var(--text-primary); }
+.table-row { background: var(--table-row-bg); border: 1.5px solid transparent; }
+.table-row:hover { background: #fff; border-color: var(--text-primary); transform: translateX(3px); }
+.row-pill { background: var(--color-mark); color: var(--text-primary); }
+
+/* Progress */
+.progress-count-pill { background: var(--color-mark); color: var(--text-primary); border: 1.5px solid var(--text-primary); }
+.progress-bar-container-new { background: #efede6; border: 1.5px solid var(--text-primary); }
+.progress-bar-fill-new { background: var(--color-accent); box-shadow: none; }
+
+/* Upload */
+.modern-upload { background: var(--bg-primary); border: 1.5px dashed #b9b5a8; }
+.modern-upload:hover { border-color: var(--text-primary); background: #fff; }
+.upload-icon-wrapper { background: var(--color-accent-glow); color: var(--color-accent); }
+
+/* Messages */
+.error-msg { background: #fef2f2; border: 1.5px solid #fca5a5; color: #b91c1c; }
+.success-msg { background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #047857; }
+
+/* Calendar */
+.calendar-cell { background: #fff; border: 1.5px solid var(--border-glass); }
+.calendar-cell.active-log { background: var(--color-accent-glow); border-color: var(--color-accent); }
+.calendar-cell.active-log:hover { border-color: var(--text-primary); box-shadow: 3px 3px 0 var(--text-primary); }
+.calendar-cell.today { border-color: var(--text-primary); }
+.calendar-cell.today .calendar-day-num { background: var(--color-mark); color: var(--text-primary); }
+
+/* Scrollbar */
+::-webkit-scrollbar-thumb { background: #d9d6cc; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-primary); }

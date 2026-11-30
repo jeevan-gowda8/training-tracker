@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import Background3D from "./components/Background3D";
 import Login from "./pages/Login";
 import Landing from "./pages/Landing";
 import StudentDashboard from "./pages/StudentDashboard";
@@ -10,7 +9,7 @@ export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [role, setRole] = useState(null);
   const [username, setUsername] = useState(null);
-  const [showLogin, setShowLogin] = useState(false);
+  const [showLogin, setShowLogin] = useState(() => window.location.hash === "#login");
 
   useEffect(() => {
     // Check local storage for session
@@ -46,9 +45,6 @@ export default function App() {
         <Landing onGetStarted={() => setShowLogin(true)} />
       ) : (
         <>
-      {/* 3D background animation visible across all views */}
-      <Background3D />
-      
       {/* Routing Views based on Auth */}
       {!isAuthenticated ? (
         <>

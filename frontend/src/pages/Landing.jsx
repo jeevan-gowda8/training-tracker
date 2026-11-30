@@ -115,8 +115,8 @@ export default function Landing({ onGetStarted }) {
                 <div className="lp-field-head">
                   <label>Detailed Description</label>
                   <div className="lp-chips">
-                    <span className="lp-chip">✨ Shorten with AI</span>
-                    <span className="lp-chip lp-chip-active">✨ Longer with AI</span>
+                    <span className="lp-chip"><Sparkles size={12} /> Shorten with AI</span>
+                    <span className="lp-chip lp-chip-active"><Sparkles size={12} /> Longer with AI</span>
                   </div>
                 </div>
                 <div className="lp-input lp-textarea">

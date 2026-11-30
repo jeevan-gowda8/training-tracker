@@ -3,7 +3,8 @@ import ReactDOM from "react-dom";
 import { api } from "../api";
 import Report3D from "../components/Report3D";
 import { 
-  Sparkles, 
+  Sparkles,
+  ImageOff, 
   LogOut, 
   Search, 
   Filter, 
@@ -505,12 +506,12 @@ export default function AdminDashboard({ username, onLogout }) {
                             )}
                           </div>
                           <div style={{ display: "none", color: "var(--text-secondary)", fontSize: "0.85rem", marginTop: "8px", fontStyle: "italic" }}>
-                            📷 Image not uploaded
+                            <ImageOff size={14} style={{ verticalAlign: "-2px", marginRight: "6px" }} />Image not uploaded
                           </div>
                         </>
                       ) : (
                         <div style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginTop: "8px", fontStyle: "italic" }}>
-                          📷 Image not uploaded
+                          <ImageOff size={14} style={{ verticalAlign: "-2px", marginRight: "6px" }} />Image not uploaded
                         </div>
                       )}
                     </div>
@@ -678,7 +679,7 @@ export default function AdminDashboard({ username, onLogout }) {
                               disabled={isGeneratingAI || !reportData.updates || reportData.updates.length === 0}
                               style={{ padding: "6px 12px", fontSize: "0.82rem", gap: "4px" }}
                             >
-                              {isGeneratingAI ? "Generating..." : "✨ Auto-Generate with AI"}
+                              {isGeneratingAI ? "Generating..." : <><Sparkles size={14} /> Auto-Generate with AI</>}
                             </button>
                           </div>
                           <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginBottom: "8px" }}>
