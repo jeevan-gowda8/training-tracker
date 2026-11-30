@@ -55,13 +55,6 @@ const steps = [
 export default function Landing({ onGetStarted }) {
   return (
     <div className="lp">
-      <div className="lp-aurora" aria-hidden="true">
-        <span className="lp-blob lp-blob-1" />
-        <span className="lp-blob lp-blob-2" />
-        <span className="lp-blob lp-blob-3" />
-      </div>
-      <div className="lp-grid-bg" aria-hidden="true" />
-
       {/* Nav */}
       <header className="lp-nav">
         <div className="lp-brand">
@@ -82,7 +75,7 @@ export default function Landing({ onGetStarted }) {
         <h1 className="lp-title">
           Your in-plant training,
           <br />
-          <span className="lp-gradient-text">documented by AI.</span>
+          <span className="lp-mark">documented by AI.</span>
         </h1>
         <p className="lp-subtitle">
           Log what you learn each day, let AI turn it into polished professional notes,
@@ -104,7 +97,6 @@ export default function Landing({ onGetStarted }) {
 
         {/* Product preview */}
         <div className="lp-preview-wrap">
-          <div className="lp-preview-glow" aria-hidden="true" />
           <div className="lp-preview">
             <div className="lp-preview-bar">
               <i /><i /><i />
@@ -147,7 +139,7 @@ export default function Landing({ onGetStarted }) {
       {/* Features */}
       <section className="lp-section" id="features">
         <div className="lp-eyebrow">Features</div>
-        <h2 className="lp-h2">Everything your training logbook <span className="lp-gradient-text">should have been.</span></h2>
+        <h2 className="lp-h2">Everything your training logbook <span className="lp-mark">should have been.</span></h2>
         <div className="lp-features">
           {features.map(({ icon: Icon, title, text }) => (
             <article key={title} className="lp-card">
@@ -162,7 +154,7 @@ export default function Landing({ onGetStarted }) {
       {/* Steps */}
       <section className="lp-section">
         <div className="lp-eyebrow">How it works</div>
-        <h2 className="lp-h2">From daily notes to final report in <span className="lp-gradient-text">three steps.</span></h2>
+        <h2 className="lp-h2">From daily notes to final report in <span className="lp-mark">three steps.</span></h2>
         <div className="lp-steps">
           {steps.map((s) => (
             <div key={s.n} className="lp-step">
