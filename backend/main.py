@@ -26,6 +26,32 @@ from auth import (
 # Initialize Database tables
 models.Base.metadata.create_all(bind=engine)
 
+# Lightweight migration: create_all doesn't add columns to existing tables
+from sqlalchemy import inspect as sa_inspect, text as sa_text
+try:
+    _cols = [c["name"] for c in sa_inspect(engine).get_columns("daily_updates")]
+    if "custom_domain" not in _cols:
+        with engine.begin() as conn:
+            conn.execute(sa_text("ALTER TABLE daily_updates ADD COLUMN custom_domain VARCHAR"))
+except Exception as e:
+    print(f"custom_domain column migration failed: {e}")
+
+OTHERS_DOMAIN_NAME = "Others"
+
+
+def display_domain_name(u: models.DailyUpdate) -> str:
+    """Domain label for a log: the typed name for 'Others' entries, else the domain's name."""
+    return u.custom_domain or u.domain.name
+
+
+def resolve_custom_domain(domain: models.TrainingDomain, custom_domain: Optional[str]) -> Optional[str]:
+    if domain.name != OTHERS_DOMAIN_NAME:
+        return None
+    value = (custom_domain or "").strip()
+    if not value:
+        raise HTTPException(status_code=400, detail="Please enter a domain name when 'Others' is selected.")
+    return value
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db = SessionLocal()
@@ -45,7 +71,14 @@ async def lifespan(app: FastAPI):
                 role="admin"
             )
             db.add(admin_user)
-            
+
+        # Seed default "Others" domain
+        if not db.query(models.TrainingDomain).filter(models.TrainingDomain.name == OTHERS_DOMAIN_NAME).first():
+            db.add(models.TrainingDomain(
+                name=OTHERS_DOMAIN_NAME,
+                description="Any domain not listed above. Students type the domain name themselves."
+            ))
+
         db.commit()
     except Exception as e:
         print(f"Startup seeding failed: {e}")
@@ -223,6 +256,8 @@ def update_domain(
     domain = db.query(models.TrainingDomain).filter(models.TrainingDomain.id == domain_id).first()
     if not domain:
         raise HTTPException(status_code=404, detail="Training domain not found")
+    if domain.name == OTHERS_DOMAIN_NAME and domain_in.name != OTHERS_DOMAIN_NAME:
+        raise HTTPException(status_code=400, detail="The default 'Others' domain cannot be renamed.")
     duplicate = db.query(models.TrainingDomain).filter(
         models.TrainingDomain.name == domain_in.name,
         models.TrainingDomain.id != domain_id
@@ -244,7 +279,9 @@ def delete_domain(
     domain = db.query(models.TrainingDomain).filter(models.TrainingDomain.id == domain_id).first()
     if not domain:
         raise HTTPException(status_code=404, detail="Training domain not found")
-    log_count = db.query(models.DailyUpdate).filter(models.DailyUpdate.domain_id == domain_id).count()
+    if domain.name == OTHERS_DOMAIN_NAME:
+        raise HTTPException(status_code=400, detail="The default 'Others' domain cannot be deleted.")
+    log_count =db.query(models.DailyUpdate).filter(models.DailyUpdate.domain_id == domain_id).count()
     if log_count > 0:
         raise HTTPException(
             status_code=400,
@@ -262,6 +299,7 @@ async def create_daily_update(
     description: str = Form(...),
     domain_id: int = Form(...),
     date_str: str = Form(...), # format YYYY-MM-DD
+    custom_domain: Optional[str] = Form(None),
     media: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
@@ -276,6 +314,7 @@ async def create_daily_update(
     domain = db.query(models.TrainingDomain).filter(models.TrainingDomain.id == domain_id).first()
     if not domain:
         raise HTTPException(status_code=404, detail="Training domain not found")
+    custom_domain_value = resolve_custom_domain(domain, custom_domain)
 
     # File uploads handling
     media_url = None
@@ -311,6 +350,7 @@ async def create_daily_update(
     new_update = models.DailyUpdate(
         user_id=current_user.id,
         domain_id=domain_id,
+        custom_domain=custom_domain_value,
         date=update_date,
         task_title=task_title,
         description=description,
@@ -326,7 +366,8 @@ async def create_daily_update(
         user_id=new_update.user_id,
         username=current_user.username,
         domain_id=new_update.domain_id,
-        domain_name=domain.name,
+        domain_name=display_domain_name(new_update),
+        custom_domain=new_update.custom_domain,
         date=new_update.date,
         task_title=new_update.task_title,
         description=new_update.description,
@@ -352,7 +393,8 @@ def get_user_daily_updates(
                 user_id=u.user_id,
                 username=current_user.username,
                 domain_id=u.domain_id,
-                domain_name=u.domain.name,
+                domain_name=display_domain_name(u),
+                custom_domain=u.custom_domain,
                 date=u.date,
                 task_title=u.task_title,
                 description=u.description,
@@ -370,6 +412,7 @@ async def update_daily_update(
     description: str = Form(...),
     domain_id: int = Form(...),
     date_str: str = Form(...),
+    custom_domain: Optional[str] = Form(None),
     media: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
@@ -392,7 +435,8 @@ async def update_daily_update(
     domain = db.query(models.TrainingDomain).filter(models.TrainingDomain.id == domain_id).first()
     if not domain:
         raise HTTPException(status_code=404, detail="Training domain not found")
-        
+    custom_domain_value = resolve_custom_domain(domain, custom_domain)
+
     # Handle media upload if provided
     if media and media.filename:
         content_type = media.content_type
@@ -422,6 +466,7 @@ async def update_daily_update(
     update.task_title = task_title
     update.description = description
     update.domain_id = domain_id
+    update.custom_domain = custom_domain_value
     update.date = update_date
     
     db.commit()
@@ -432,7 +477,8 @@ async def update_daily_update(
         user_id=update.user_id,
         username=current_user.username,
         domain_id=update.domain_id,
-        domain_name=domain.name,
+        domain_name=display_domain_name(update),
+        custom_domain=update.custom_domain,
         date=update.date,
         task_title=update.task_title,
         description=update.description,
@@ -510,7 +556,8 @@ def get_all_updates(
                 user_id=u.user_id,
                 username=u.user.username,
                 domain_id=u.domain_id,
-                domain_name=u.domain.name,
+                domain_name=display_domain_name(u),
+                custom_domain=u.custom_domain,
                 date=u.date,
                 task_title=u.task_title,
                 description=u.description,
@@ -581,7 +628,7 @@ def get_monthly_report(
     # Domain breakdown
     domain_counts = {}
     for update in updates:
-        dom_name = update.domain.name
+        dom_name = display_domain_name(update)
         domain_counts[dom_name] = domain_counts.get(dom_name, 0) + 1
         
     domain_breakdown = [
@@ -601,7 +648,8 @@ def get_monthly_report(
                 user_id=u.user_id,
                 username=target_user.username,
                 domain_id=u.domain_id,
-                domain_name=u.domain.name,
+                domain_name=display_domain_name(u),
+                custom_domain=u.custom_domain,
                 date=u.date,
                 task_title=u.task_title,
                 description=u.description,

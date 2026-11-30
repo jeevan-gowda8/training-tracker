@@ -32,6 +32,7 @@ class DailyUpdate(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     domain_id = Column(Integer, ForeignKey("training_domains.id"), nullable=False)
+    custom_domain = Column(String, nullable=True) # Free-text domain name when "Others" is chosen
     date = Column(Date, nullable=False) # The training day this update belongs to
     task_title = Column(String, nullable=False)
     description = Column(Text, nullable=False)

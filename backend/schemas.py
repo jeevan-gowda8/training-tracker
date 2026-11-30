@@ -61,6 +61,7 @@ class DailyUpdateResponse(BaseModel):
     username: str
     domain_id: int
     domain_name: str
+    custom_domain: Optional[str] = None
     date: date
     task_title: str
     description: str

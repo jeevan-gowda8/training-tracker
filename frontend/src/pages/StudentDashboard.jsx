@@ -78,6 +78,8 @@ export default function StudentDashboard({ username, onLogout }) {
   const [taskTitle, setTaskTitle] = useState("");
   const [description, setDescription] = useState("");
   const [domainId, setDomainId] = useState("");
+  const [customDomain, setCustomDomain] = useState("");
+  const isOthersSelected = domains.find(d => String(d.id) === String(domainId))?.name === "Others";
   const [dateStr, setDateStr] = useState(new Date().toISOString().split("T")[0]);
   const [mediaFile, setMediaFile] = useState(null);
   const [mediaPreview, setMediaPreview] = useState(null);
@@ -198,6 +200,8 @@ export default function StudentDashboard({ username, onLogout }) {
   const fetchInitialData = async () => {
     try {
       const domData = await api.getDomains();
+      // Keep the default "Others" option at the end of the list
+      domData.sort((a, b) => (a.name === "Others") - (b.name === "Others"));
       setDomains(domData);
       if (domData.length > 0) {
         setDomainId(domData[0].id);
@@ -247,6 +251,7 @@ export default function StudentDashboard({ username, onLogout }) {
     setEditingUpdateId(null);
     setTaskTitle("");
     setDescription("");
+    setCustomDomain("");
     setMediaFile(null);
     setMediaPreview(null);
     setMediaType(null);
@@ -258,6 +263,7 @@ export default function StudentDashboard({ username, onLogout }) {
     setTaskTitle(update.task_title);
     setDescription(update.description);
     setDomainId(update.domain_id);
+    setCustomDomain(update.custom_domain || "");
     setDateStr(update.date);
     if (update.media_url) {
       setMediaPreview(api.getFileUrl(update.media_url));
@@ -293,6 +299,9 @@ export default function StudentDashboard({ username, onLogout }) {
     formData.append("task_title", taskTitle);
     formData.append("description", description);
     formData.append("domain_id", domainId);
+    if (isOthersSelected) {
+      formData.append("custom_domain", customDomain.trim());
+    }
     formData.append("date_str", dateStr);
     if (mediaFile) {
       formData.append("media", mediaFile);
@@ -525,6 +534,17 @@ export default function StudentDashboard({ username, onLogout }) {
                           </option>
                         ))}
                       </select>
+                    )}
+                    {isOthersSelected && (
+                      <input
+                        type="text"
+                        className="glass-input"
+                        value={customDomain}
+                        onChange={(e) => setCustomDomain(e.target.value)}
+                        placeholder="Enter your domain name"
+                        style={{ marginTop: "8px" }}
+                        required
+                      />
                     )}
                   </div>
 

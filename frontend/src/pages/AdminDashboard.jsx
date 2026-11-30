@@ -763,6 +763,11 @@ export default function AdminDashboard({ username, onLogout }) {
                           <span className="domain-name-tag">{dom.name}</span>
                         </div>
                         <p className="domain-description-tag">{dom.description || "No description provided."}</p>
+                        {dom.name === "Others" ? (
+                          <span style={{ display: "inline-block", marginTop: "10px", fontSize: "0.75rem", color: "var(--text-secondary)", border: "1px solid var(--border-glass-hover)", borderRadius: "999px", padding: "2px 10px" }}>
+                            Default · students type their own domain
+                          </span>
+                        ) : (
                         <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
                           <button
                             type="button"
@@ -781,6 +786,7 @@ export default function AdminDashboard({ username, onLogout }) {
                             Delete
                           </button>
                         </div>
+                        )}
                       </div>
                     ))}
                   </div>
