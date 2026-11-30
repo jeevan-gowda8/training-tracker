@@ -715,38 +715,57 @@ Student description:
 Provide ONLY the rewritten description. Do not include conversational remarks, intro, or quotes.
 """
 
-    headers = {
-        "Content-Type": "application/json",
-    }
-    url = f"https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash-lite:generateContent?key={api_key}"
-    
-    data = {
-        "contents": [
-            {
-                "parts": [
-                    {"text": prompt}
-                ]
-            }
-        ]
-    }
-
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            response = await client.post(url, headers=headers, json=data)
-            if response.status_code != 200:
-                print(f"Gemini API error ({response.status_code}): {response.text}")
-                raise HTTPException(status_code=500, detail=f"Gemini API error ({response.status_code}): {response.text}")
-            
-            result = response.json()
-            candidates = result.get("candidates", [])
-            if candidates:
-                text_content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
-                return schemas.AIShortenResponse(short_text=text_content.strip())
-            else:
-                raise HTTPException(status_code=500, detail="Gemini AI returned empty candidates.")
+        text_content = await _gemini_rewrite(api_key, prompt)
+        return schemas.AIShortenResponse(short_text=text_content)
     except Exception as e:
         print(f"AI shorten request failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to shorten text: {str(e)}")
+
+
+async def _gemini_rewrite(api_key: str, prompt: str) -> str:
+    url = f"https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash-lite:generateContent?key={api_key}"
+    data = {"contents": [{"parts": [{"text": prompt}]}]}
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        response = await client.post(url, headers={"Content-Type": "application/json"}, json=data)
+        if response.status_code != 200:
+            print(f"Gemini API error ({response.status_code}): {response.text}")
+            raise HTTPException(status_code=500, detail=f"Gemini API error ({response.status_code}): {response.text}")
+        candidates = response.json().get("candidates", [])
+        if not candidates:
+            raise HTTPException(status_code=500, detail="Gemini AI returned empty candidates.")
+        return candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
+
+
+@app.post("/updates/ai-expand", response_model=schemas.AIShortenResponse)
+async def generate_ai_expand(
+    payload: schemas.AIShortenRequest,
+    current_user: models.User = Depends(get_current_user)
+):
+    if not payload.text or len(payload.text.strip()) == 0:
+        return schemas.AIShortenResponse(short_text="")
+
+    encoded_fallback = "QVEuQWI4Uk42TElZaG0yRlBpcWtpaThVSkZVa2lUcTlRV1FTWGlQbWlWaXpmWkx4U3lsRkE="
+    api_key = os.getenv("GEMINI_API_KEY") or base64.b64decode(encoded_fallback).decode("utf-8")
+
+    prompt = f"""
+You are an expert technical editor. Your job is to take a student's short daily training log description and expand it into a fuller, professional description.
+
+Rewrite it as one well-structured paragraph of about 60-100 words. Fix grammar, use a professional active voice (e.g., "Learned X and implemented Y"), and elaborate on the tasks, concepts, tools and outcomes that the original text mentions or clearly implies.
+Do NOT invent specific facts that are not supported by the original (no made-up names, numbers, files or results).
+
+Student description:
+{payload.text}
+
+Provide ONLY the rewritten description. Do not include conversational remarks, intro, headings, or quotes.
+"""
+
+    try:
+        text_content = await _gemini_rewrite(api_key, prompt)
+        return schemas.AIShortenResponse(short_text=text_content)
+    except Exception as e:
+        print(f"AI expand request failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to expand text: {str(e)}")
 
 
 if __name__ == "__main__":

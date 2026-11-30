@@ -104,6 +104,7 @@ export default function StudentDashboard({ username, onLogout }) {
 
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [isShorteningAI, setIsShorteningAI] = useState(false);
+  const [isExpandingAI, setIsExpandingAI] = useState(false);
 
   // Calendar Tracker State
   const [calendarDate, setCalendarDate] = useState(new Date());
@@ -163,6 +164,22 @@ export default function StudentDashboard({ username, onLogout }) {
       setError(err.message || "Failed to shorten update with AI");
     } finally {
       setIsShorteningAI(false);
+    }
+  };
+
+  const handleExpandDescription = async () => {
+    if (!description || description.trim().length === 0) return;
+    setIsExpandingAI(true);
+    setError("");
+    try {
+      const res = await api.expandDailyUpdate(description);
+      setDescription(res.short_text);
+      setSuccess("Daily log expanded with AI!");
+      setTimeout(() => setSuccess(""), 3000);
+    } catch (err) {
+      setError(err.message || "Failed to expand update with AI");
+    } finally {
+      setIsExpandingAI(false);
     }
   };
 
@@ -538,16 +555,28 @@ export default function StudentDashboard({ username, onLogout }) {
                 <div className="form-group">
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", flexWrap: "wrap", gap: "10px" }}>
                     <label style={{ margin: 0 }}>Detailed Description</label>
-                    <button
-                      type="button"
-                      className="glass-button"
-                      onClick={handleShortenDescription}
-                      disabled={isShorteningAI || !description || description.trim().length === 0}
-                      style={{ padding: "4px 10px", fontSize: "0.8rem", gap: "4px" }}
-                      title="AI will optimize and shorten your daily log details to be clean & professional."
-                    >
-                      {isShorteningAI ? "Shortening..." : "✨ Shorten with AI"}
-                    </button>
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        className="glass-button"
+                        onClick={handleShortenDescription}
+                        disabled={isShorteningAI || isExpandingAI || !description || description.trim().length === 0}
+                        style={{ padding: "4px 10px", fontSize: "0.8rem", gap: "4px" }}
+                        title="AI will optimize and shorten your daily log details to be clean & professional."
+                      >
+                        {isShorteningAI ? "Shortening..." : "✨ Shorten with AI"}
+                      </button>
+                      <button
+                        type="button"
+                        className="glass-button"
+                        onClick={handleExpandDescription}
+                        disabled={isShorteningAI || isExpandingAI || !description || description.trim().length === 0}
+                        style={{ padding: "4px 10px", fontSize: "0.8rem", gap: "4px" }}
+                        title="AI will expand your daily log details into a fuller, professional description."
+                      >
+                        {isExpandingAI ? "Expanding..." : "✨ Longer with AI"}
+                      </button>
+                    </div>
                   </div>
                   <textarea 
                     className="glass-input"

@@ -233,6 +233,19 @@ export const api = {
     return await res.json();
   },
 
+  async expandDailyUpdate(text) {
+    const res = await fetch(`${API_BASE}/updates/ai-expand`, {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || "Failed to expand update");
+    }
+    return await res.json();
+  },
+
   getFileUrl(urlPath) {
     if (!urlPath) return null;
     if (urlPath.startsWith("data:")) return urlPath;
