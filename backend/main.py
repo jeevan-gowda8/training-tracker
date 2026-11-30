@@ -706,38 +706,14 @@ Daily training updates:
 Provide ONLY the summary text (max 4 bullet points). Do not include introductory or concluding remarks.
 """
 
-    headers = {
-        "Content-Type": "application/json",
-    }
-    url = f"https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash-lite:generateContent?key={api_key}"
-    
-    data = {
-        "contents": [
-            {
-                "parts": [
-                    {"text": prompt}
-                ]
-            }
-        ]
-    }
-
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(url, headers=headers, json=data)
-            if response.status_code != 200:
-                print(f"Gemini API error ({response.status_code}): {response.text}")
-                raise HTTPException(status_code=500, detail=f"Gemini API error ({response.status_code}): {response.text}")
-            
-            result = response.json()
-            candidates = result.get("candidates", [])
-            if candidates:
-                text_content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
-                return schemas.AISummaryResponse(summary=text_content.strip())
-            else:
-                raise HTTPException(status_code=500, detail="Gemini AI returned empty candidates.")
+        text_content = await _gemini_generate(api_key, prompt, timeout=30.0)
+        return schemas.AISummaryResponse(summary=text_content)
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"AI summary request failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to compile AI summary: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to generate the AI summary. Please try again.")
 
 @app.post("/updates/ai-shorten", response_model=schemas.AIShortenResponse)
 async def generate_ai_shorten(
@@ -764,25 +740,55 @@ Provide ONLY the rewritten description. Do not include conversational remarks, i
 """
 
     try:
-        text_content = await _gemini_rewrite(api_key, prompt)
+        text_content = await _gemini_generate(api_key, prompt)
         return schemas.AIShortenResponse(short_text=text_content)
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"AI shorten request failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to shorten text: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to shorten the text with AI. Please try again.")
 
 
-async def _gemini_rewrite(api_key: str, prompt: str) -> str:
-    url = f"https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash-lite:generateContent?key={api_key}"
+# Free-tier quotas are counted per model, so when one model's daily quota is used up
+# we fall through to the next. Override with GEMINI_MODELS="model-a,model-b".
+GEMINI_MODELS = [m.strip() for m in os.getenv(
+    "GEMINI_MODELS",
+    "gemini-2.5-flash-lite,gemini-2.5-flash,gemini-flash-lite-latest,gemini-flash-latest,gemini-2.0-flash"
+).split(",") if m.strip()]
+
+
+async def _gemini_generate(api_key: str, prompt: str, timeout: float = 20.0) -> str:
     data = {"contents": [{"parts": [{"text": prompt}]}]}
-    async with httpx.AsyncClient(timeout=20.0) as client:
-        response = await client.post(url, headers={"Content-Type": "application/json"}, json=data)
-        if response.status_code != 200:
-            print(f"Gemini API error ({response.status_code}): {response.text}")
-            raise HTTPException(status_code=500, detail=f"Gemini API error ({response.status_code}): {response.text}")
-        candidates = response.json().get("candidates", [])
-        if not candidates:
-            raise HTTPException(status_code=500, detail="Gemini AI returned empty candidates.")
-        return candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
+    quota_hit = False
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        for model in GEMINI_MODELS:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            try:
+                response = await client.post(url, headers={"Content-Type": "application/json"}, json=data)
+            except httpx.HTTPError as e:
+                print(f"Gemini request to {model} failed: {e}")
+                continue
+            if response.status_code == 200:
+                candidates = response.json().get("candidates", [])
+                text = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip() if candidates else ""
+                if text:
+                    return text
+                print(f"Gemini {model} returned no text, trying next model")
+                continue
+            print(f"Gemini {model} error ({response.status_code}): {response.text[:300]}")
+            if response.status_code == 429:
+                quota_hit = True
+                continue
+            if response.status_code in (404, 500, 503):  # model unavailable/overloaded -> try next
+                continue
+            # 400/401/403 etc. are key or request problems; other models won't help
+            raise HTTPException(status_code=502, detail="The AI service rejected the request. Please check the Gemini API key configuration.")
+    if quota_hit:
+        raise HTTPException(
+            status_code=429,
+            detail="Daily AI limit reached. Please try again tomorrow, or write or edit the text yourself for now."
+        )
+    raise HTTPException(status_code=503, detail="The AI service is busy right now. Please try again in a minute.")
 
 
 @app.post("/updates/ai-expand", response_model=schemas.AIShortenResponse)
@@ -809,11 +815,13 @@ Provide ONLY the rewritten description. Do not include conversational remarks, i
 """
 
     try:
-        text_content = await _gemini_rewrite(api_key, prompt)
+        text_content = await _gemini_generate(api_key, prompt)
         return schemas.AIShortenResponse(short_text=text_content)
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"AI expand request failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to expand text: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to expand the text with AI. Please try again.")
 
 
 if __name__ == "__main__":
