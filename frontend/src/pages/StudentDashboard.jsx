@@ -1230,7 +1230,17 @@ export default function StudentDashboard({ username, onLogout }) {
             </div>
             <div style={{ textAlign: "right" }}>
               <strong>Report No.:</strong> GTTC/{reportMode === "month" ? (reportMonth ? reportMonth.replace("-", "/") : "2026/06") : `${new Date(reportStartDate).getFullYear()}/${String(new Date(reportStartDate).getMonth() + 1).padStart(2, '0')}`}/{profile.id}<br />
-              <strong>Date:</strong> {new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+              <strong>Date:</strong> {(() => {
+                let dt = new Date();
+                if (reportMode === "month" && reportMonth) {
+                  const [y, m] = reportMonth.split("-").map(Number);
+                  dt = new Date(y, m, 0); // day 0 of next month = last day of selected month
+                } else if (reportMode !== "month" && reportEndDate) {
+                  const [y, m, d] = reportEndDate.split("-").map(Number);
+                  dt = new Date(y, m - 1, d);
+                }
+                return dt.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+              })()}
             </div>
           </div>
 
