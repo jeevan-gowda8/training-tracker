@@ -44,8 +44,7 @@ const compileSummary = (updates) => {
         .trim();
       
       if (cleanDesc.length > 0) {
-        const truncated = cleanDesc.length > 120 ? cleanDesc.slice(0, 117) + "..." : cleanDesc;
-        taskText += `: ${truncated}`;
+        taskText += `: ${cleanDesc}`;
       }
     }
     domainTasks[u.domain_name].push(taskText);
