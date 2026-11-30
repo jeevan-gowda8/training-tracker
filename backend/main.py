@@ -414,11 +414,6 @@ def delete_daily_update(
     if not update:
         raise HTTPException(status_code=404, detail="Daily update not found")
         
-    # Check if update's date is in the current month
-    today = datetime.date.today()
-    if update.date.year != today.year or update.date.month != today.month:
-        raise HTTPException(status_code=400, detail="You can only delete training details within the current month")
-        
     # Delete media file if it exists
     if update.media_url and not update.media_url.startswith("data:"):
         file_path = os.path.join(".", update.media_url.lstrip("/"))

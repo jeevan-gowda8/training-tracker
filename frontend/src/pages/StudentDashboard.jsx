@@ -336,13 +336,6 @@ export default function StudentDashboard({ username, onLogout }) {
 
   const [editingUpdateId, setEditingUpdateId] = useState(null);
 
-  const isCurrentMonthUpdate = (dateStr) => {
-    if (!dateStr) return false;
-    const [year, month] = dateStr.split("-").map(Number);
-    const today = new Date();
-    return year === today.getFullYear() && month === (today.getMonth() + 1);
-  };
-
   const [trainerInfo, setTrainerInfo] = useState(localStorage.getItem("trainer_info") || "");
   useEffect(() => {
     localStorage.setItem("trainer_info", trainerInfo);
@@ -716,7 +709,7 @@ export default function StudentDashboard({ username, onLogout }) {
                         </div>
                       )}
                       
-                      {isCurrentMonthUpdate(update.date) && (
+                      {(
                         <div style={{ display: "flex", gap: "8px", marginTop: "12px", borderTop: "1px solid var(--border-glass)", paddingTop: "12px" }}>
                           <button 
                             className="glass-button secondary" 
@@ -952,7 +945,7 @@ export default function StudentDashboard({ username, onLogout }) {
                   </div>
                 )}
 
-                {isCurrentMonthUpdate(selectedCalendarUpdate.date) && (
+                {(
                   <div style={{ display: "flex", gap: "8px", borderTop: "1px solid var(--border-glass)", paddingTop: "16px", justifyContent: "flex-end" }}>
                     <button 
                       className="glass-button secondary" 
