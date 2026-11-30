@@ -231,14 +231,6 @@ async def create_daily_update(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
 
-    # Enforce current month constraint
-    today = datetime.date.today()
-    if update_date.year != today.year or update_date.month != today.month:
-        raise HTTPException(
-            status_code=400,
-            detail="You can only log training progress for dates within the current month."
-        )
-
     # Verify domain exists
     domain = db.query(models.TrainingDomain).filter(models.TrainingDomain.id == domain_id).first()
     if not domain:
@@ -350,16 +342,11 @@ async def update_daily_update(
     if not update:
         raise HTTPException(status_code=404, detail="Daily update not found")
         
-    # Check if date is in the current month
     try:
         update_date = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
-        
-    today = datetime.date.today()
-    if update_date.year != today.year or update_date.month != today.month:
-        raise HTTPException(status_code=400, detail="You can only update training details within the current month")
-        
+
     # Verify domain exists
     domain = db.query(models.TrainingDomain).filter(models.TrainingDomain.id == domain_id).first()
     if not domain:

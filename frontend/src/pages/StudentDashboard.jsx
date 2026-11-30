@@ -336,21 +336,6 @@ export default function StudentDashboard({ username, onLogout }) {
 
   const [editingUpdateId, setEditingUpdateId] = useState(null);
 
-  const getMinDateStr = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    return `${year}-${month}-01`;
-  };
-
-  const getMaxDateStr = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  };
-
   const isCurrentMonthUpdate = (dateStr) => {
     if (!dateStr) return false;
     const [year, month] = dateStr.split("-").map(Number);
@@ -536,8 +521,6 @@ export default function StudentDashboard({ username, onLogout }) {
                       className="glass-input"
                       value={dateStr}
                       onChange={(e) => setDateStr(e.target.value)}
-                      min={getMinDateStr()}
-                      max={getMaxDateStr()}
                       required
                     />
                   </div>
