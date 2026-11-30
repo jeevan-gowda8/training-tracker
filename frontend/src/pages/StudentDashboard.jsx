@@ -348,6 +348,11 @@ export default function StudentDashboard({ username, onLogout }) {
     localStorage.setItem("trainer_info", trainerInfo);
   }, [trainerInfo]);
 
+  const [regNo, setRegNo] = useState(localStorage.getItem("reg_no") || "");
+  useEffect(() => {
+    localStorage.setItem("reg_no", regNo);
+  }, [regNo]);
+
   const getReportLockReason = () => {
     return null;
   };
@@ -1094,6 +1099,19 @@ export default function StudentDashboard({ username, onLogout }) {
                     </div>
 
                     <div className="glass-panel detail-card-new" style={{ display: "flex", flexDirection: "column" }}>
+                      <h3>Registration Number</h3>
+                      <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginBottom: "8px" }}>
+                        Enter your Reg. No. to include in the printed report.
+                      </p>
+                      <input
+                        type="text"
+                        className="glass-input"
+                        value={regNo}
+                        onChange={(e) => setRegNo(e.target.value)}
+                        placeholder="e.g. 123CS21001"
+                        style={{ fontSize: "0.9rem", marginBottom: "20px", width: "100%" }}
+                      />
+
                       <h3>In-Plant Trainer Information</h3>
                       <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginBottom: "8px" }}>
                         Specify Name & Address of the trainer to include in the printed report.
@@ -1231,7 +1249,7 @@ export default function StudentDashboard({ username, onLogout }) {
                   <strong>Name of the Trainee:</strong> {profile.username}
                 </td>
                 <td style={{ width: "30%" }}>
-                  <strong>Reg. No.</strong> {profile.id}
+                  <strong>Reg. No.</strong> {regNo.trim() || profile.id}
                 </td>
               </tr>
               <tr>
